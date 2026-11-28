@@ -5,7 +5,7 @@ SWARM_PY = swarm/.venv/bin
 RATE ?= 40
 DURATION ?= 2m
 
-.PHONY: models embeddings llm swarm-setup world swarm load drill-rabbitmq drill-trading consistency web-test e2e data-test replay-dlq help up down nuke infra build test smoke ps logs pipeline-once
+.PHONY: models embeddings llm swarm-setup world swarm load drill-rabbitmq drill-trading drill-redis consistency web-test e2e data-test replay-dlq help up down nuke infra build test smoke ps logs pipeline-once
 
 INFRA = postgres mongo redis rabbitmq rustfs lgtm postgres-exporter redis-exporter
 
@@ -19,7 +19,7 @@ help:
 	@echo "make e2e         Playwright end-to-end suite against the running stack"
 	@echo "make replay-dlq  move dead-lettered events back to their queues"
 	@echo "make load        k6 load test (RATE=40 DURATION=2m); see docs/RUNBOOK.md"
-	@echo "make drill-rabbitmq | drill-trading | consistency   failure drills and checks"
+	@echo "make drill-rabbitmq | drill-trading | drill-redis | consistency   failure drills and checks"
 	@echo "make models      download EmbeddingGemma and Gemma 3 1B (GGUF) into models/"
 	@echo "make embeddings  llama.cpp embedding server on the host (port 8081)"
 	@echo "make llm         llama.cpp generation server on the host (port 8082)"
@@ -71,6 +71,9 @@ drill-rabbitmq:
 
 drill-trading:
 	scripts/drills/trading_restart.sh
+
+drill-redis:
+	scripts/drills/redis_loss.sh
 
 consistency:
 	scripts/drills/check_consistency.sh

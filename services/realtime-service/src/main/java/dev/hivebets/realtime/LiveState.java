@@ -59,6 +59,9 @@ public class LiveState {
     }
 
     public void trade(String marketId, JsonNode t) {
+        // After a rebuild from Postgres, trades up to the snapshot are already counted.
+        String rebuiltAt = redis.opsForValue().get(k(marketId, "rebuiltAt"));
+        if (rebuiltAt != null && !Instant.parse(t.path("executedAt").asString()).isAfter(Instant.parse(rebuiltAt))) return;
         int price = t.path("price").asInt();
         long shares = t.path("shares").asLong();
         redis.opsForValue().set(k(marketId, "last"), String.valueOf(price));
@@ -131,6 +134,42 @@ public class LiveState {
         redis.opsForList().trim("eq:" + user, -EQUITY, -1);
     }
 
+    /** Distinct traders: the live set, or the count restored from Postgres if that is higher. */
+    long traderCount(String id) {
+        Long live = redis.opsForSet().size(k(id, "traders"));
+        String base = redis.opsForValue().get(k(id, "traderBase"));
+        return Math.max(live == null ? 0 : live, base == null ? 0 : Long.parseLong(base));
+    }
+
+    /**
+     * Restores one market from trading-service's snapshot (after Redis lost its data). Values are
+     * absolute; trade events up to {@code asOf} are then ignored so nothing is counted twice.
+     */
+    public void restoreMarket(JsonNode market, JsonNode book, JsonNode trades, Instant asOf) {
+        String id = market.path("id").asString();
+        redis.opsForSet().add("markets:live", id);
+        if (market.hasNonNull("lastPrice")) redis.opsForValue().set(k(id, "last"), market.path("lastPrice").asString());
+        redis.opsForValue().set(k(id, "vol"), String.valueOf(market.path("volumeCents").asLong()));
+        redis.opsForValue().set(k(id, "traderBase"), String.valueOf(market.path("traderCount").asLong()));
+        book(id, book);
+        redis.delete(List.of(k(id, "trades"), k(id, "spark"), k(id, "candles")));
+        List<JsonNode> list = new ArrayList<>();
+        trades.forEach(list::add);  // newest first
+        for (JsonNode t : list) redis.opsForList().rightPush(k(id, "trades"), t.toString());
+        for (int i = list.size() - 1; i >= 0; i--) {
+            JsonNode t = list.get(i);
+            int price = t.path("price").asInt();
+            redis.opsForList().rightPush(k(id, "spark"), String.valueOf(price));
+            long bucket = Candles.bucket(Instant.parse(t.path("executedAt").asString()).getEpochSecond());
+            Object raw = redis.opsForHash().get(k(id, "candles"), String.valueOf(bucket));
+            Candles.Candle c = raw == null ? Candles.start(bucket, price, t.path("shares").asLong())
+                    : mapper.readValue(raw.toString(), Candles.Candle.class).add(price, t.path("shares").asLong());
+            redis.opsForHash().put(k(id, "candles"), String.valueOf(bucket), mapper.writeValueAsString(c));
+        }
+        redis.opsForList().trim(k(id, "spark"), -SPARK, -1);
+        redis.opsForValue().set(k(id, "rebuiltAt"), asOf.toString());
+    }
+
     public void seen(String userId) {
         if (userId != null) redis.opsForZSet().add("presence", userId, System.currentTimeMillis());
     }
@@ -151,8 +190,7 @@ public class LiveState {
         out.put("trades", jsonList(k(id, "trades")));
         String vol = redis.opsForValue().get(k(id, "vol"));
         out.put("volumeCents", vol == null ? 0 : Long.parseLong(vol));
-        Long traders = redis.opsForSet().size(k(id, "traders"));
-        out.put("traderCount", traders == null ? 0 : traders);
+        out.put("traderCount", traderCount(id));
         out.put("news", jsonList(k(id, "news")));
         out.put("comments", jsonList(k(id, "comments")));
         return out;
@@ -168,8 +206,7 @@ public class LiveState {
             m.put("lastPrice", last == null ? null : Integer.parseInt(last));
             String vol = redis.opsForValue().get(k(id, "vol"));
             m.put("volumeCents", vol == null ? 0 : Long.parseLong(vol));
-            Long traders = redis.opsForSet().size(k(id, "traders"));
-            m.put("traderCount", traders == null ? 0 : traders);
+            m.put("traderCount", traderCount(id));
             List<String> spark = redis.opsForList().range(k(id, "spark"), 0, -1);
             m.put("spark", spark == null ? List.of() : spark.stream().map(Integer::parseInt).toList());
             out.put(id, m);

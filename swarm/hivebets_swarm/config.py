@@ -48,7 +48,7 @@ class Settings:
     seed: int | None = int(os.environ["WORLD_SEED"]) if os.environ.get("WORLD_SEED") else None
     # swarm
     population: int = _i("SWARM_POPULATION", 500)
-    concurrency: int = _i("SWARM_CONCURRENCY", 50)
+    concurrency: int = _i("SWARM_CONCURRENCY", 20)
     session_minutes: float = _f("SWARM_SESSION_MINUTES", 4)
     headless: bool = os.environ.get("SWARM_HEADLESS", "1") != "0"
     chromium_path: str | None = os.environ.get("SWARM_CHROMIUM_PATH") or None

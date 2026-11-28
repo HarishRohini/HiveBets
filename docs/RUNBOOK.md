@@ -59,6 +59,7 @@ Run with the stack up. Each ends with `scripts/drills/check_consistency.sh`, whi
 | Drill | What happens | Expected |
 |---|---|---|
 | `scripts/drills/rabbitmq_outage.sh` | RabbitMQ stopped for 60 s under load | orders keep succeeding; outbox grows then drains; consistent afterwards. Measured: 0 of 5,961 requests failed, outbox peaked near 10,000 events and drained within a minute |
+| `scripts/drills/redis_loss.sh` | Redis wiped (FLUSHALL) while orders are being placed | realtime-service notices within 30 s and rebuilds live state from trading-service's Postgres snapshot; trade events up to the snapshot are skipped so nothing counts twice. Measured: 44 markets and 351 wallets rebuilt in 1.6 s, consistent afterwards |
 | `scripts/drills/trading_restart.sh` | trading-service restarted under load | the gateway retries requests that could not connect, so callers wait instead of failing; books rebuilt from Postgres; consistent afterwards. Measured: 11 s restart, 1 of 4,353 requests failed (7% before the connect retry), order p95 rose to about 0.5 s during the restart |
 
 ## Load test

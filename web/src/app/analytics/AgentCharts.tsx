@@ -14,7 +14,8 @@ export function EfficiencyCard() {
   const markets = list.data ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => {
-    if (!picked && markets.length) setPicked(markets[0].marketId);
+    // Open on a market that traded (has a price to compare), not one agents never touched.
+    if (!picked && markets.length) setPicked((markets.find((m) => m.meanAbsErrorCents != null) ?? markets[0]).marketId);
   }, [markets, picked]);
   const eff = useQuery({
     queryKey: ["an", "eff", picked],
