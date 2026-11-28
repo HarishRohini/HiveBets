@@ -107,6 +107,21 @@ public class LiveState {
         redis.opsForList().trim(k(marketId, "news"), 0, NEWS - 1);
     }
 
+    public void comment(String marketId, JsonNode c) {
+        redis.opsForList().leftPush(k(marketId, "comments"), c.toString());
+        redis.opsForList().trim(k(marketId, "comments"), 0, NEWS - 1);
+    }
+
+    public void retired(JsonNode r) {
+        redis.opsForList().leftPush("agents:retired", r.toString());
+        redis.opsForList().trim("agents:retired", 0, 99);
+    }
+
+    public List<JsonNode> retiredList(int limit) {
+        List<String> raw = redis.opsForList().range("agents:retired", 0, Math.max(0, limit - 1));
+        return raw == null ? List.of() : raw.stream().map(mapper::readTree).toList();
+    }
+
     public void wallet(JsonNode w) {
         String user = w.path("userId").asString();
         redis.opsForZSet().add("lb:profit", user, w.path("profitCents").asDouble());
@@ -139,6 +154,7 @@ public class LiveState {
         Long traders = redis.opsForSet().size(k(id, "traders"));
         out.put("traderCount", traders == null ? 0 : traders);
         out.put("news", jsonList(k(id, "news")));
+        out.put("comments", jsonList(k(id, "comments")));
         return out;
     }
 

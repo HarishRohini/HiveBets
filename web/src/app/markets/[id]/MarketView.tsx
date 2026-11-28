@@ -5,12 +5,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { cents, clockTime, countdown, money, moneyShort, number, timeAgo } from "@/lib/format";
 import { useMe, useNow, usePollInterval, useTopics } from "@/lib/hooks";
-import type { Book, Headline, LiveMarket, Market, Trade } from "@/lib/types";
+import type { Book, Comment, Headline, LiveMarket, Market, Trade } from "@/lib/types";
 import { Shell } from "@/components/Nav";
 import { addTradeToCandles, PriceChart } from "@/components/PriceChart";
 import { OrderBook } from "@/components/OrderBook";
 import { OrderTicket } from "@/components/OrderTicket";
 import { ErrorNote, KindPill, SourceLabel } from "@/components/ui";
+import { Comments } from "@/components/Comments";
 
 const EMPTY_LIVE = (id: string): LiveMarket => ({ marketId: id, lastPrice: null, book: { bids: [], asks: [] }, candles: [], trades: [], volumeCents: 0, traderCount: 0, news: [] });
 
@@ -28,6 +29,7 @@ export function MarketView({ id }: { id: string }) {
   });
   const book = useQuery({ queryKey: ["book", id], queryFn: () => api.book(id), refetchInterval: poll });
   const news = useQuery({ queryKey: ["news", id], queryFn: () => api.news(id, 30), refetchInterval: poll || 60000 });
+  const comments = useQuery({ queryKey: ["comments", id], queryFn: () => api.comments(id, 30), refetchInterval: poll || 60000 });
   const orders = useQuery({ queryKey: ["orders", id], queryFn: () => api.orders("OPEN", id), enabled: !!me.data });
   const portfolio = useQuery({ queryKey: ["portfolio"], queryFn: api.portfolio, enabled: !!me.data });
 
@@ -54,6 +56,11 @@ export function MarketView({ id }: { id: string }) {
         const b = { bids: (data.bids as Book["bids"]) ?? [], asks: (data.asks as Book["asks"]) ?? [] };
         qc.setQueryData<Book>(["book", id], b);
         qc.setQueryData<LiveMarket>(["live", id], (old) => ({ ...(old ?? EMPTY_LIVE(id)), book: b }));
+        break;
+      }
+      case "comment.posted": {
+        const c = data as unknown as Comment;
+        qc.setQueryData<Comment[]>(["comments", id], (old) => (old?.some((x) => x.id === c.id) ? old : [c, ...(old ?? [])].slice(0, 30)));
         break;
       }
       case "news.published": {
@@ -86,6 +93,11 @@ export function MarketView({ id }: { id: string }) {
   const lv = live.data;
   const currentBook = book.data ?? lv?.book;
   const lastPrice = lv?.lastPrice ?? m?.lastPrice ?? null;
+  const mergedComments = useMemo(() => {
+    const merged = new Map<string, Comment>();
+    for (const c of [...(comments.data ?? []), ...(live.data?.comments ?? [])]) merged.set(c.id, c);
+    return [...merged.values()].sort((a, b) => b.postedAt.localeCompare(a.postedAt)).slice(0, 30);
+  }, [comments.data, live.data?.comments]);
   const headlines = useMemo(() => {
     const merged = new Map<string, Headline>();
     for (const h of [...(news.data ?? []), ...(lv?.news ?? [])]) merged.set(h.id, h);
@@ -148,6 +160,12 @@ export function MarketView({ id }: { id: string }) {
           <h1 className="font-display text-[26px] font-semibold leading-tight tracking-tight sm:text-[32px]" data-testid="market-question">
             {m?.question ?? "Loading…"}
           </h1>
+          {m && (
+            <dl className="flex flex-col gap-1 text-[13px] text-soft">
+              <div className="flex flex-wrap gap-x-2"><dt className="text-mute">Resolves YES if:</dt><dd data-testid="market-yes-statement">{m.yesStatement}</dd></div>
+              <div className="flex flex-wrap gap-x-2"><dt className="text-mute">Resolves NO if:</dt><dd data-testid="market-no-statement">{m.noStatement}</dd></div>
+            </dl>
+          )}
         </div>
         <dl className="flex flex-wrap gap-x-9 gap-y-3">
           <div>
@@ -187,6 +205,8 @@ export function MarketView({ id }: { id: string }) {
               </article>
             ))}
           </section>
+
+          <Comments marketId={id} comments={mergedComments} now={now} signedIn={!!me.data} />
 
           <section aria-label="Your open orders" className="card">
             <h2 className="mb-1 text-sm font-semibold">Your orders waiting to fill</h2>

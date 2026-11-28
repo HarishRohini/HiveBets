@@ -7,7 +7,7 @@ import org.springframework.http.HttpMethod;
 public final class AccessRules {
     private AccessRules() {}
 
-    public enum Need { PUBLIC, SIGNED_IN, ADMIN_OR_ENGINE, ADMIN }
+    public enum Need { PUBLIC, SIGNED_IN, ADMIN_OR_ENGINE, ADMIN, ENGINE }
 
     public static Need need(HttpMethod method, String path) {
         if (method == HttpMethod.OPTIONS) return Need.PUBLIC;
@@ -16,6 +16,7 @@ public final class AccessRules {
             return Need.PUBLIC;
         }
         if (path.startsWith("/api/analytics") || path.startsWith("/api/admin")) return Need.ADMIN;
+        if (path.startsWith("/api/engine")) return Need.ENGINE;
         if (method == HttpMethod.POST && (path.equals("/api/markets") || path.matches("^/api/markets/[^/]+/resolve$"))) {
             return Need.ADMIN_OR_ENGINE;
         }
@@ -28,6 +29,7 @@ public final class AccessRules {
             case PUBLIC, SIGNED_IN -> true;
             case ADMIN_OR_ENGINE -> roles.contains("ADMIN") || roles.contains("ENGINE");
             case ADMIN -> roles.contains("ADMIN");
+            case ENGINE -> roles.contains("ENGINE");
         };
     }
 }

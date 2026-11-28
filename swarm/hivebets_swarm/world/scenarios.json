@@ -1,0 +1,194 @@
+[
+  {
+    "id": "mars-water",
+    "question": "Will the Mars colony council pass the water-rights vote?",
+    "yes": "The Mars colony council passed the water-rights vote.",
+    "no": "The Mars colony council rejected the water-rights vote.",
+    "beatsYes": [
+      "Ice miners' union withdraws its objection to the water-rights bill",
+      "Council chair says she has the votes after late-night talks",
+      "Farming bloc leader backs the bill"
+    ],
+    "beatsNo": [
+      "Two delegates from the northern domes come out against the bill",
+      "Leaked memo: farming bloc may abstain in protest",
+      "Water engineers warn the bill's quotas are unworkable"
+    ]
+  },
+  {
+    "id": "orbital-elevator",
+    "question": "Will the orbital elevator test finish without a cable fault?",
+    "yes": "The orbital elevator test finished without a cable fault.",
+    "no": "A cable fault stopped the orbital elevator test.",
+    "beatsYes": [
+      "Climber passes the halfway station with all sensors nominal",
+      "Tension readings stay inside tolerance",
+      "Engineers clear the anchor station for final approach"
+    ],
+    "beatsNo": [
+      "Vibration alarm trips on strand 14",
+      "Crew slows the climber after a tension spike",
+      "Inspectors find fraying on a backup cable"
+    ]
+  },
+  {
+    "id": "ceres-strike",
+    "question": "Will the Ceres mining strike end before the next shift?",
+    "yes": "The Ceres mining strike ended before the next shift.",
+    "no": "The Ceres mining strike continued into the next shift.",
+    "beatsYes": [
+      "Management puts hazard pay back on the table",
+      "Union calls a snap ballot on the revised offer",
+      "Mediator reports progress in emergency talks"
+    ],
+    "beatsNo": [
+      "Union rejects the second offer as insulting",
+      "Strike committee says no vote is planned today",
+      "Management threatens to bring in automated drills"
+    ]
+  },
+  {
+    "id": "titan-fee",
+    "question": "Will Titan Station approve the new docking fee?",
+    "yes": "Titan Station approved the new docking fee.",
+    "no": "Titan Station rejected the new docking fee.",
+    "beatsYes": [
+      "Station treasurer warns of a budget gap without the fee",
+      "Compromise floated: fee phased in over two years",
+      "Two board holdouts signal support"
+    ],
+    "beatsNo": [
+      "Three haulage firms threaten to reroute via Enceladus",
+      "Haulers' guild files a formal protest",
+      "Board member calls the fee dead on arrival"
+    ]
+  },
+  {
+    "id": "europa-vent",
+    "question": "Will the Europa probe detect a second ocean vent?",
+    "yes": "The Europa probe detected a second ocean vent.",
+    "no": "The Europa probe found no second ocean vent.",
+    "beatsYes": [
+      "Thermal spike logged at the southern edge of the grid",
+      "Chemistry sensor picks up unusual minerals",
+      "Science team extends the survey over a warm patch"
+    ],
+    "beatsNo": [
+      "First pass of the survey grid finds nothing unusual",
+      "Spike traced to instrument noise",
+      "Probe battery forces a shorter survey"
+    ]
+  },
+  {
+    "id": "phobos-relay",
+    "question": "Will the Phobos relay come back online this hour?",
+    "yes": "The Phobos relay came back online within the hour.",
+    "no": "The Phobos relay stayed offline past the hour.",
+    "beatsYes": [
+      "Technicians replace the burnt-out amplifier",
+      "Test signal received from Phobos",
+      "Backup power restored to the relay"
+    ],
+    "beatsNo": [
+      "Second amplifier fails during the repair",
+      "Dust storm delays the repair crew",
+      "Relay software needs a full reinstall"
+    ]
+  },
+  {
+    "id": "luna-freight",
+    "question": "Will the Lunar freight union accept the offer?",
+    "yes": "The Lunar freight union accepted the offer.",
+    "no": "The Lunar freight union rejected the offer.",
+    "beatsYes": [
+      "Union leadership recommends a yes vote",
+      "Offer adds a pension sweetener",
+      "Early ballots lean toward acceptance"
+    ],
+    "beatsNo": [
+      "Rank-and-file meeting turns hostile",
+      "Rival faction campaigns for a no vote",
+      "Offer falls short on safety rules, stewards say"
+    ]
+  },
+  {
+    "id": "venus-cloud",
+    "question": "Will the Venus cloud city pass its pressure inspection?",
+    "yes": "The Venus cloud city passed its pressure inspection.",
+    "no": "The Venus cloud city failed its pressure inspection.",
+    "beatsYes": [
+      "Inspectors sign off on the northern ring",
+      "Seal replacements finished ahead of schedule",
+      "Pressure logs show a clean week"
+    ],
+    "beatsNo": [
+      "Micro-leak found near the hydroponics bay",
+      "Inspector flags corroded valve housings",
+      "Repair crews short of spare seals"
+    ]
+  },
+  {
+    "id": "asteroid-claim",
+    "question": "Will the Vesta tribunal grant the asteroid mining claim?",
+    "yes": "The Vesta tribunal granted the asteroid mining claim.",
+    "no": "The Vesta tribunal denied the asteroid mining claim.",
+    "beatsYes": [
+      "Survey records back the claimant's timeline",
+      "Rival claimant withdraws its challenge",
+      "Tribunal clerk hints at a quick ruling"
+    ],
+    "beatsNo": [
+      "New survey disputes the claim's boundaries",
+      "Environmental board objects to the mine",
+      "Tribunal asks for more evidence"
+    ]
+  },
+  {
+    "id": "ganymede-election",
+    "question": "Will the reform slate win the Ganymede dome election?",
+    "yes": "The reform slate won the Ganymede dome election.",
+    "no": "The reform slate lost the Ganymede dome election.",
+    "beatsYes": [
+      "Reform slate leads in the latest dome poll",
+      "Popular mayor endorses the reformers",
+      "Turnout surges in the younger habitats"
+    ],
+    "beatsNo": [
+      "Incumbents gain ground after a strong debate",
+      "Reform candidate caught in a funding row",
+      "Older habitats rally behind the incumbents"
+    ]
+  },
+  {
+    "id": "callisto-launch",
+    "question": "Will the Callisto launch window open on schedule?",
+    "yes": "The Callisto launch window opened on schedule.",
+    "no": "The Callisto launch window was delayed.",
+    "beatsYes": [
+      "Fuel loading completes early",
+      "Weather satellites show clear skies over the pad",
+      "Final systems check passes"
+    ],
+    "beatsNo": [
+      "Ground crew reports a coolant leak",
+      "Range safety officer requests more time",
+      "Solar flare warning issued for launch day"
+    ]
+  },
+  {
+    "id": "io-quake",
+    "question": "Will the Io seismic station stay online through the quake season?",
+    "yes": "The Io seismic station stayed online through the quake season.",
+    "no": "The Io seismic station went offline during the quake season.",
+    "beatsYes": [
+      "Reinforced mounts hold through a strong tremor",
+      "Station switches to its shielded power line",
+      "Engineers report stable readings"
+    ],
+    "beatsNo": [
+      "Lava flow edges toward the station's cable run",
+      "Backup generator fails a test",
+      "Aftershocks rattle the sensor array"
+    ]
+  }
+]

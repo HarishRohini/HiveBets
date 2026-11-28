@@ -43,6 +43,11 @@ public class LiveController {
         return state.equity(user.id().toString());
     }
 
+    @GetMapping("/api/live/retired")
+    public List<tools.jackson.databind.JsonNode> retired(@RequestParam(defaultValue = "20") int limit) {
+        return state.retiredList(Math.min(Math.max(limit, 1), 100));
+    }
+
     @GetMapping("/api/live/stats")
     public Map<String, Object> stats() {
         return Map.of("tradersOnline", state.tradersOnline(), "connections", socket.connections());

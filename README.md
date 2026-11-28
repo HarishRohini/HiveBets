@@ -63,12 +63,28 @@ news-service polls the RSS feeds in `RSS_FEEDS`, embeds each headline with Embed
 
 ```bash
 brew install llama.cpp
-make embeddings     # llama-server -hf ggml-org/embeddinggemma-300M-GGUF --embeddings --host 0.0.0.0 --port 8081 --metrics
+make models         # EmbeddingGemma 300M (Q8) and Gemma 3 1B instruct (Q4) into models/
+make embeddings     # embedding server on port 8081 (leave running)
 ```
 
-Server flags change between llama.cpp releases; if `make embeddings` fails, check `llama-server --help`. On the Admin screen, "Real news ingested" shows each headline's similarity score and what happened to it; tune `NEWS_MATCH_THRESHOLD` in `.env` from those scores. An admin can also trigger a poll at once with `POST /api/admin/news/poll`.
+Server flags change between llama.cpp releases; if `make embeddings` fails, check `llama-server --help`. On the Admin screen, "Real news ingested" shows each headline's similarity score and what happened to it; tune `NEWS_MATCH_THRESHOLD` in `.env` from those scores (with EmbeddingGemma, a headline about a market scores about 0.6, an unrelated one about 0.05, a near-duplicate about 0.96). An admin can also trigger a poll at once with `POST /api/admin/news/poll`.
 
 The curated real-world markets are in `services/trading-service/src/main/resources/seed/real-markets.json`; an admin resolves them by hand on the Admin screen.
+
+## The world engine and the AI traders (Phase 4)
+
+Both run natively next to llama.cpp (Python 3.12+, one shared headless Chromium for all agents):
+
+```bash
+make embeddings & make llm &   # model servers on 8081 and 8082
+make swarm-setup               # once: venv in swarm/.venv and Chromium for Playwright
+make world                     # opens ~5 simulated markets, writes their news, resolves them at close
+make swarm                     # AI traders sign up and trade through the web app
+```
+
+- **World engine** (`swarm/hivebets_swarm/world`): each simulated market has a hidden probability that random-walks. Headlines are written by Gemma 3 1B with a JSON schema (templates when the model is slow or off-script); they mostly follow the truth, sometimes mislead, less often near close. At close it draws the outcome from the final probability. The truth stays in `swarm/state/world.db` and reaches only the lake (`truth.tick`), for the "price vs true odds" analytics.
+- **Agents** (`swarm/hivebets_swarm/agents`): each has a persona (embedded once with EmbeddingGemma) and traits. Each headline is embedded once for the whole swarm; an agent's reaction is vector maths (which market it concerns, which outcome it favours, how much this persona cares), then a fractional-Kelly order through the real order ticket. They read each other only through the market: prices, trades and public comments. Agents that go broke retire and are replaced. Every UI step is logged to the lake (`agent.step`, passwords redacted) as training data for Phase 6.
+- Tune the population and how many are online at once with `SWARM_POPULATION` and `SWARM_CONCURRENCY` in `.env`.
 
 ## Notes
 

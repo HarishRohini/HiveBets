@@ -17,4 +17,9 @@ public final class EventTypes {
     public static final String WALLET_CHANGED = "wallet.changed";
     public static final String NEWS_PUBLISHED = "news.published";
     public static final String CLIENT_PREFIX = "client.";
+    public static final String TRUTH_TICK = "truth.tick";
+    public static final String AGENT_CREATED = "agent.created";
+    public static final String AGENT_RETIRED = "agent.retired";
+    public static final String AGENT_STEP = "agent.step";
+    public static final String COMMENT_POSTED = "comment.posted";
 }

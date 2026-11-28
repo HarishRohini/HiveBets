@@ -1,0 +1,30 @@
+[project]
+name = "hivebets-swarm"
+version = "0.1.0"
+description = "World engine and AI trader swarm for HiveBets (Phase 4)"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx==0.28.1",
+  "numpy==2.3.5",
+  "playwright==1.56.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2", "respx==0.22.0", "jsonschema==4.25.1"]
+
+[project.scripts]
+hivebets-world = "hivebets_swarm.world.engine:main"
+hivebets-swarm = "hivebets_swarm.agents.scheduler:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["hivebets_swarm*"]
+
+[tool.setuptools.package-data]
+hivebets_swarm = ["**/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hivebets.dev/events/agent.retired.schema.json",
+  "title": "agent.retired",
+  "description": "An AI trader ran out of money and left; a new one replaces it.",
+  "type": "object",
+  "required": [
+    "username",
+    "persona",
+    "reason",
+    "ts"
+  ],
+  "properties": {
+    "username": {
+      "type": "string"
+    },
+    "persona": {
+      "type": "string"
+    },
+    "marketsTraded": {
+      "type": "integer"
+    },
+    "sessions": {
+      "type": "integer"
+    },
+    "reason": {
+      "enum": [
+        "BROKE",
+        "MANUAL"
+      ]
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "username": "thrill-seeker-0121",
+      "persona": "thrill-seeker",
+      "marketsTraded": 19,
+      "sessions": 7,
+      "reason": "BROKE",
+      "ts": "2026-11-27T12:00:00Z"
+    }
+  ]
+}

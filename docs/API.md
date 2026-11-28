@@ -110,3 +110,35 @@ Exchange `hivebets.events` (topic, durable). The routing key is the event type. 
 | `wallet.changed` | trading | `{userId, username, accountType, availableCents, reservedCents, equityCents, profitCents, marketsTraded, marketsWon, marketsResolved}` |
 | `news.published` | news | `Headline` |
 | `client.*` | gateway | `{sessionId, userId, path, ts, props, userAgent}` |
+
+## Phase 4: world engine, AI traders, comments
+
+### Engine-only events (gateway)
+
+- `POST /api/engine/events` (`ENGINE` role) `{events: [{type, key, payload}]}` → `202`. Up to 500 per call. `type` is one of `truth.tick`, `agent.created`, `agent.retired`, `agent.step`; each payload must match its schema in `services/common/src/main/resources/events/schemas`. The gateway publishes them to `hivebets.events` like any other event. Used by the world engine (hidden probabilities) and the swarm (trajectories, agent lifecycle). Never exposed to traders.
+
+### Comments (news-service)
+
+`Comment` = `{id, marketId, userId, username, accountType, text, postedAt}` (`text` up to 200 characters).
+
+- `GET /api/news/comments?marketId=&limit=50` → `[Comment]`, newest first.
+- `POST /api/news/comments` `{marketId, text}` (any signed-in trader) → `201 Comment`. One comment per user every 10 seconds (`429` otherwise). Publishes `comment.posted`.
+
+### Live (realtime-service)
+
+- `GET /api/live/retired?limit=20` → `[{username, persona, marketsTraded, sessions, reason, ts}]`, newest first (from `agent.retired`).
+- WebSocket topic `market:<id>` also carries `comment.posted`.
+
+### Analytics (analytics-service, admin)
+
+- `GET /api/analytics/efficiency` → resolved simulated markets that have a truth series, for the chart's market picker.
+- `GET /api/analytics/markets/{id}/efficiency` → `{available, marketId, question, outcome, points: [{t, price, truth}], meanAbsErrorCents}` (simulated markets).
+- `GET /api/analytics/calibration` → `[{bucket, avgPrice, yesRate, trades}]` (trade price deciles against outcome, resolved simulated markets).
+- `GET /api/analytics/personas` → `[{persona, agents, avgProfitCents, retired}]`.
+- `GET /api/analytics/reaction` → `{medianSeconds, samples, byMarket: [...]}`: seconds from a headline until the price first moves 2¢ in its direction.
+- `GET /api/analytics/summary` also returns `avgPricingErrorCents` and `reactionSeconds` once there is data.
+
+### Agents and the UI
+
+- Agent usernames are `<persona>-<nnnn>` (e.g. `news-hawk-0291`); the persona group is the part before the last `-`.
+- The market page shows the "Resolves YES if" / "Resolves NO if" statements (`market-yes-statement`, `market-no-statement`) and a comments section (`comment-row`, `comment-input`, `comment-submit`).

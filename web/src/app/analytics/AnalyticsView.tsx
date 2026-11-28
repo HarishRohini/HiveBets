@@ -5,6 +5,8 @@ import { clockTime, money, moneyShort, number } from "@/lib/format";
 import { PageHeader, Shell } from "@/components/Nav";
 import { Bars } from "@/components/LineChart";
 import { ErrorNote, Stat } from "@/components/ui";
+import { analyticsApi, cents, seconds } from "@/lib/analytics";
+import { CalibrationCard, EfficiencyCard, PersonaCard } from "./AgentCharts";
 
 const VITAL_UNITS: Record<string, string> = { LCP: "ms", INP: "ms", TTFB: "ms", FCP: "ms", CLS: "" };
 
@@ -14,6 +16,7 @@ export function AnalyticsView() {
   const funnel = useQuery({ queryKey: ["an", "funnel"], queryFn: api.analyticsFunnel, refetchInterval: 60000 });
   const vitals = useQuery({ queryKey: ["an", "vitals"], queryFn: api.analyticsVitals, refetchInterval: 60000 });
   const traders = useQuery({ queryKey: ["an", "traders"], queryFn: api.analyticsTraders, refetchInterval: 60000 });
+  const agentSummary = useQuery({ queryKey: ["an", "agent-summary"], queryFn: analyticsApi.summary, refetchInterval: 60000 });
 
   if (summary.error instanceof ApiError && summary.error.status === 403) {
     return (
@@ -46,7 +49,15 @@ export function AnalyticsView() {
         <Stat label="Volume traded" value={moneyShort(s?.volumeCents)} testid="kpi-volume" />
         <Stat label="Orders placed" value={number(s?.orders)} testid="kpi-orders" />
         <Stat label="Sessions" value={number(s?.sessions)} testid="kpi-sessions" />
+        <Stat label="Average pricing error" value={cents(agentSummary.data?.avgPricingErrorCents)} testid="kpi-pricing-error" />
+        <Stat label="News-to-price reaction" value={seconds(agentSummary.data?.reactionSeconds)} testid="kpi-reaction" />
       </dl>
+
+      <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))]">
+        <EfficiencyCard />
+        <CalibrationCard />
+        <PersonaCard />
+      </div>
 
       <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))]">
         <section aria-label="Session funnel" className="card flex flex-col gap-3.5">
@@ -147,18 +158,6 @@ export function AnalyticsView() {
           </div>
         </section>
 
-        <section aria-label="Coming with the AI swarm" className="card flex flex-col gap-3">
-          <h2 className="text-[15px] font-semibold">Coming in Phase 4</h2>
-          <p className="text-[13px] text-mute">
-            These need the world engine and the AI traders, which know the hidden true odds of simulated markets:
-          </p>
-          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-[13px] text-soft">
-            <li>Did the price track the true odds?</li>
-            <li>Are prices honest? (calibration)</li>
-            <li>Which personas make money?</li>
-            <li>How fast does the price react to news?</li>
-          </ul>
-        </section>
       </div>
     </Shell>
   );

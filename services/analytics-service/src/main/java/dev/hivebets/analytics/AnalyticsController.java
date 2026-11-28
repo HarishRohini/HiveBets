@@ -38,7 +38,22 @@ public class AnalyticsController {
             Object v = totals.get(k);
             out.put(k, v == null ? 0L : ((Number) v).longValue());
         }
+        // Phase 4 numbers: null until the world engine and the swarm have produced data.
+        List<Map<String, Object>> a = marts.rows("agent_summary", """
+                select avg_pricing_error_cents::float8 as "avgPricingErrorCents", reaction_seconds::float8 as "reactionSeconds",
+                       reaction_samples::bigint as "reactionSamples", markets_measured::bigint as "marketsMeasured",
+                       agents::bigint as agents, agents_retired::bigint as "agentsRetired"
+                from analytics.agent_summary limit 1""");
+        Map<String, Object> agent = a.isEmpty() ? Map.of() : a.get(0);
+        out.put("avgPricingErrorCents", agent.get("avgPricingErrorCents"));
+        out.put("reactionSeconds", agent.get("reactionSeconds"));
+        out.put("agents", number(agent.get("agents")));
+        out.put("agentsRetired", number(agent.get("agentsRetired")));
         return out;
+    }
+
+    private static long number(Object v) {
+        return v == null ? 0L : ((Number) v).longValue();
     }
 
     @GetMapping("/markets")
@@ -51,10 +66,72 @@ public class AnalyticsController {
                 from analytics.market_activity order by volume_cents desc nulls last limit 500""");
     }
 
+    /** Simulated markets that have truth ticks, best measured first (the efficiency chart's market picker). */
+    @GetMapping("/efficiency")
+    public List<Map<String, Object>> efficiencyMarkets(CurrentUser user) {
+        user.require("ADMIN");
+        return marts.rows("market_efficiency", """
+                select market_id as "marketId", question, status, outcome, points::bigint as points,
+                       mean_abs_error_cents::float8 as "meanAbsErrorCents", last_at as "lastAt"
+                from analytics.market_efficiency
+                order by (status = 'RESOLVED') desc, last_at desc nulls last limit 200""");
+    }
+
     @GetMapping("/markets/{id}/efficiency")
     public Map<String, Object> efficiency(CurrentUser user, @PathVariable String id) {
         user.require("ADMIN");
-        return Map.of("marketId", id, "available", false, "reason", "needs the world engine (Phase 4)");
+        List<Map<String, Object>> m = marts.rows("market_efficiency", """
+                select market_id as "marketId", question, status, outcome, mean_abs_error_cents::float8 as "meanAbsErrorCents"
+                from analytics.market_efficiency where market_id = ?""", id);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("marketId", id);
+        if (m.isEmpty()) {
+            out.put("available", false);
+            out.put("reason", "No hidden-odds data for this market (only simulated markets run by the world engine have it).");
+            out.put("points", List.of());
+            return out;
+        }
+        out.putAll(m.get(0));
+        out.put("available", true);
+        out.put("points", marts.rows("price_vs_truth", """
+                select extract(epoch from t)::bigint as t, price, truth::float8 as truth
+                from analytics.price_vs_truth where market_id = ? order by t""", id));
+        return out;
+    }
+
+    @GetMapping("/calibration")
+    public List<Map<String, Object>> calibration(CurrentUser user) {
+        user.require("ADMIN");
+        return marts.rows("calibration", """
+                select bucket::int as bucket, avg_price::float8 as "avgPrice", yes_rate::float8 as "yesRate", trades::bigint as trades
+                from analytics.calibration order by bucket""");
+    }
+
+    @GetMapping("/personas")
+    public List<Map<String, Object>> personas(CurrentUser user) {
+        user.require("ADMIN");
+        return marts.rows("persona_profit", """
+                select persona, agents::bigint as agents, avg_profit_cents::float8 as "avgProfitCents", retired::bigint as retired
+                from analytics.persona_profit order by avg_profit_cents desc""");
+    }
+
+    @GetMapping("/reaction")
+    public Map<String, Object> reaction(CurrentUser user) {
+        user.require("ADMIN");
+        List<Map<String, Object>> byMarket = marts.rows("news_reaction", """
+                select market_id as "marketId", count(*)::bigint as headlines, count(reaction_seconds)::bigint as samples,
+                       (percentile_cont(0.5) within group (order by reaction_seconds))::float8 as "medianSeconds"
+                from analytics.news_reaction group by market_id order by samples desc limit 100""");
+        List<Map<String, Object>> all = marts.rows("news_reaction", """
+                select (percentile_cont(0.5) within group (order by reaction_seconds))::float8 as "medianSeconds",
+                       count(reaction_seconds)::bigint as samples
+                from analytics.news_reaction""");
+        Map<String, Object> out = new LinkedHashMap<>();
+        Map<String, Object> total = all.isEmpty() ? Map.of() : all.get(0);
+        out.put("medianSeconds", total.get("medianSeconds"));
+        out.put("samples", number(total.get("samples")));
+        out.put("byMarket", byMarket);
+        return out;
     }
 
     @GetMapping("/funnel")

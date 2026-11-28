@@ -98,6 +98,26 @@ export interface LiveMarket {
   volumeCents: number;
   traderCount: number;
   news: Headline[];
+  comments?: Comment[];
+}
+
+export interface Comment {
+  id: string;
+  marketId: string;
+  userId: string;
+  username: string;
+  accountType: AccountType;
+  text: string;
+  postedAt: string;
+}
+
+export interface RetiredAgent {
+  username: string;
+  persona: string;
+  marketsTraded?: number;
+  sessions?: number;
+  reason: "BROKE" | "MANUAL";
+  ts: string;
 }
 
 export interface LiveSummary {
