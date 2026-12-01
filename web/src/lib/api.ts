@@ -1,7 +1,7 @@
 import { API_URL } from "./config";
 import type {
-  AnalyticsMarket, AnalyticsSummary, AnalyticsTrader, Book, EquityPoint, FunnelStep, Headline, IngestedItem,
-  Leaderboard, LiveMarket, LiveStats, LiveSummary, Market, Order, Portfolio, Side, Action, Trade, User, WebVital,
+  AnalyticsMarket, AnalyticsSummary, AnalyticsTrader, Book, Comment, EquityPoint, FunnelStep, Headline, IngestedItem,
+  Leaderboard, LiveMarket, LiveStats, LiveSummary, Market, Order, Portfolio, RetiredAgent, Side, Action, Trade, User, WebVital,
 } from "./types";
 
 export class ApiError extends Error {
@@ -76,6 +76,8 @@ export const api = {
   news: (marketId?: string, limit = 50) => request<Headline[]>("/api/news" + qs({ marketId, limit })),
   postNews: (body: { marketId: string; text: string; source?: string; url?: string; publisher?: string }) => post<Headline>("/api/news", body),
   ingested: (limit = 100) => request<IngestedItem[]>("/api/admin/news/ingested" + qs({ limit })),
+  comments: (marketId: string, limit = 30) => request<Comment[]>("/api/news/comments" + qs({ marketId, limit })),
+  postComment: (marketId: string, text: string) => post<Comment>("/api/news/comments", { marketId, text }),
 
   // realtime
   liveMarkets: () => request<Record<string, LiveSummary>>("/api/live/markets"),
@@ -83,6 +85,7 @@ export const api = {
   leaderboard: (limit = 50) => request<Leaderboard>("/api/live/leaderboard" + qs({ limit })),
   equity: () => request<EquityPoint[]>("/api/live/equity"),
   stats: () => request<LiveStats>("/api/live/stats"),
+  retired: (limit = 20) => request<RetiredAgent[]>("/api/live/retired" + qs({ limit })),
 
   // analytics
   analyticsSummary: () => request<AnalyticsSummary>("/api/analytics/summary"),

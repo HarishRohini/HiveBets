@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hivebets.dev/events/agent.created.schema.json",
+  "title": "agent.created",
+  "description": "The swarm created an AI trader (persona and traits fixed for its life).",
+  "type": "object",
+  "required": [
+    "username",
+    "persona",
+    "traits",
+    "ts"
+  ],
+  "properties": {
+    "username": {
+      "type": "string"
+    },
+    "persona": {
+      "type": "string"
+    },
+    "traits": {
+      "type": "object"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "username": "news-hawk-0291",
+      "persona": "news-hawk",
+      "traits": {
+        "reactivity": 1.4,
+        "crowdTrust": 0.2,
+        "minEdge": 0.04,
+        "riskFraction": 0.25,
+        "patience": 0.3,
+        "contrarian": false
+      },
+      "ts": "2026-11-27T10:00:00Z"
+    }
+  ]
+}

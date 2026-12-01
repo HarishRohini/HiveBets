@@ -18,3 +18,25 @@ models:
     columns:
       - name: event_id
         tests: [unique]
+  - name: truth_ticks
+    columns:
+      - name: market_id
+        tests: [not_null]
+      - name: probability
+        tests: [not_null]
+  - name: headlines
+    columns:
+      - name: headline_id
+        tests: [not_null]
+  - name: comments
+    columns:
+      - name: comment_id
+        tests: [not_null]
+  - name: agent_steps
+    columns:
+      - name: username
+        tests: [not_null]
+  - name: agents
+    columns:
+      - name: username
+        tests: [not_null, unique]

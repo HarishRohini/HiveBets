@@ -22,4 +22,5 @@ DUCKDB_PATH = os.environ.get("DUCKDB_PATH", "/tmp/hivebets-lake.duckdb")
 os.environ.setdefault("DUCKDB_PATH", DUCKDB_PATH)
 
 # The gold tables copied into Postgres for analytics-service and Grafana.
-GOLD_TABLES = ["market_activity", "session_funnel", "web_vitals", "trader_profit", "daily_summary"]
+GOLD_TABLES = ["market_activity", "session_funnel", "web_vitals", "trader_profit", "daily_summary",
+               "price_vs_truth", "market_efficiency", "calibration", "persona_profit", "news_reaction", "agent_summary"]

@@ -14,10 +14,25 @@ import org.springframework.web.bind.annotation.RestController;
 public class NewsController {
     private final NewsService news;
     private final RssIngester rss;
+    private final CommentService comments;
 
-    public NewsController(NewsService news, RssIngester rss) {
+    public NewsController(NewsService news, RssIngester rss, CommentService comments) {
         this.news = news;
         this.rss = rss;
+        this.comments = comments;
+    }
+
+    public record PostComment(String marketId, String text) {}
+
+    @GetMapping("/api/news/comments")
+    public List<Comment.View> comments(@RequestParam(required = false) String marketId, @RequestParam(defaultValue = "50") int limit) {
+        return comments.list(marketId, limit).stream().map(Comment::view).toList();
+    }
+
+    @PostMapping("/api/news/comments")
+    public ResponseEntity<Comment.View> comment(CurrentUser user, @RequestBody PostComment req) {
+        user.require("TRADER", "ADMIN");
+        return ResponseEntity.status(HttpStatus.CREATED).body(comments.post(user, req.marketId(), req.text()).view());
     }
 
     @GetMapping("/api/admin/news/ingested")

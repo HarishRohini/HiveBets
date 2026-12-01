@@ -137,6 +137,12 @@ public class Views {
         return m;
     }
 
+    /** Every wallet's wallet.changed payload; used by realtime-service to rebuild its leaderboard. */
+    public List<Map<String, Object>> allWalletSummaries() {
+        return jdbc.queryForList("select user_id from trading.wallets", UUID.class).stream()
+                .map(this::walletSummary).filter(java.util.Objects::nonNull).toList();
+    }
+
     public List<Map<String, Object>> openPositions(UUID userId) {
         return jdbc.query("""
                 select p.*, m.question, m.kind, m.status, m.close_at, m.last_price from trading.positions p

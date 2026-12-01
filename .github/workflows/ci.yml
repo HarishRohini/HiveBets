@@ -81,6 +81,21 @@ jobs:
             echo "no data/tests yet, skipping"
           fi
 
+  swarm:
+    name: World engine and swarm (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: swarm/pyproject.toml
+      - run: pip install -e 'swarm[dev]'
+      - name: Unit tests (no models or browser needed)
+        working-directory: swarm
+        run: pytest -q
+
   compose:
     name: Compose file
     runs-on: ubuntu-latest

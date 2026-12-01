@@ -23,7 +23,8 @@ public class RealtimeApplication {
 
     @Bean
     Declarables realtimeQueue() {
-        return AmqpTopology.consumerQueue(QUEUE, "market.#", "trade.#", "book.#", "wallet.#", "news.#");
+        return AmqpTopology.consumerQueue(QUEUE, "market.#", "trade.#", "book.#", "wallet.#", "news.#",
+                "comment.#", "agent.retired");
     }
 
     @Bean

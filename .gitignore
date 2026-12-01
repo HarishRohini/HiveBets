@@ -22,3 +22,6 @@ swarm/state/
 next-env.d.ts
 ccr-ca.crt
 Dockerfile.ccr
+/models/
+swarm/.venv/
+*.egg-info/

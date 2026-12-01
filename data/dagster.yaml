@@ -1,3 +1,8 @@
 # Dagster instance config: keep run history in DAGSTER_HOME (a container volume is enough here).
 telemetry:
   enabled: false
+
+# One run at a time: two overlapping dbt builds would double DuckDB's memory and step on the
+# same DuckDB file. Extra runs wait in the queue.
+run_queue:
+  max_concurrent_runs: 1

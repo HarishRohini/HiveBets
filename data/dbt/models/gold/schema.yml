@@ -16,3 +16,29 @@ models:
     columns:
       - name: day
         tests: [not_null, unique]
+  - name: price_vs_truth
+    columns:
+      - name: market_id
+        tests: [not_null]
+      - name: t
+        tests: [not_null]
+  - name: market_efficiency
+    columns:
+      - name: market_id
+        tests: [not_null, unique]
+  - name: calibration
+    columns:
+      - name: bucket
+        tests: [not_null, unique]
+  - name: persona_profit
+    columns:
+      - name: persona
+        tests: [not_null, unique]
+  - name: news_reaction
+    columns:
+      - name: headline_id
+        tests: [not_null, unique]
+  - name: agent_summary
+    columns:
+      - name: agents
+        tests: [not_null]

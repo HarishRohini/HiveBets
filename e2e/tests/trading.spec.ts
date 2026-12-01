@@ -62,9 +62,11 @@ test("crossing orders trade between two accounts, then resolution pays the winne
   await expect(taker.getByTestId("wallet-profit")).toHaveText("+$4.00");
   await expect(taker.getByTestId("resolved-holding").filter({ hasText: m.question })).toBeVisible();
 
-  await maker.goto("/leaderboard");
-  await expect(maker.getByTestId("my-rank")).toBeVisible();
-  await expect(maker.getByTestId("leader-row").filter({ hasText: takerName })).toBeVisible();
+  // The board shows the top 50 plus your own row, so check from the taker's side (with an AI
+  // swarm running, a +$4 trader is rarely in the top 50).
+  await taker.goto("/leaderboard");
+  await expect(taker.getByTestId("my-rank")).toBeVisible();
+  await expect(taker.getByTestId("leader-row").filter({ hasText: `${takerName} (you)` })).toBeVisible();
 });
 
 test("an open order can be cancelled and its cash is released", async ({ browser }) => {

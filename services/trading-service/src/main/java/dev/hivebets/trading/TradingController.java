@@ -83,6 +83,30 @@ public class TradingController {
         return views.orders(user.id(), status, marketId);
     }
 
+    /**
+     * Internal (not routed by the gateway): state for realtime-service to rebuild Redis from after a
+     * Redis restart. {@code asOf} is taken first, so trades after it arrive later as events.
+     */
+    @GetMapping("/internal/snapshot")
+    public Map<String, Object> snapshot() {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("asOf", java.time.Instant.now());
+        List<Map<String, Object>> markets = new java.util.ArrayList<>();
+        for (Views.Market m : views.markets("ALL", null)) {
+            // Live markets, plus recently resolved ones so their pages still show trades and the chart.
+            if ("RESOLVED".equals(m.status()) && m.resolvedAt() != null
+                    && m.resolvedAt().isBefore(java.time.Instant.now().minus(java.time.Duration.ofHours(24)))) continue;
+            Map<String, Object> e = new LinkedHashMap<>();
+            e.put("market", m);
+            e.put("book", trading.book(m.id()));
+            e.put("trades", views.trades(m.id(), 50));
+            markets.add(e);
+        }
+        out.put("markets", markets);
+        out.put("wallets", views.allWalletSummaries());
+        return out;
+    }
+
     @GetMapping("/api/portfolio")
     public Map<String, Object> portfolio(CurrentUser user) {
         Map<String, Object> wallet = views.walletSummary(user.id());

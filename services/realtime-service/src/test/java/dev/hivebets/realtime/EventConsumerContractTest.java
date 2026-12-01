@@ -82,6 +82,16 @@ class EventConsumerContractTest {
     }
 
     @Test
+    void commentsAndRetirements() {
+        consumer.onEvent(message("comment.posted"));
+        verify(state).comment(eq(MARKET), any());
+        verify(fanout).publish(eq("market:" + MARKET), eq("comment.posted"), any());
+        consumer.onEvent(message("agent.retired"));
+        verify(state).retired(any());
+        verify(fanout).publish(eq("leaderboard"), eq("agent.retired"), any());
+    }
+
+    @Test
     void tradeVolumeUsesOnlySchemaFields() {
         // 10 shares minted at 60: both sides together put in 100 cents a share
         org.junit.jupiter.api.Assertions.assertEquals(1000, LiveState.cash(EventSchemas.example("trade.executed")));

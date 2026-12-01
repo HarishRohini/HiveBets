@@ -87,6 +87,15 @@ public class EventConsumer {
                 fanout.publish("leaderboard", e.type(), p);
                 fanout.publish("user:" + p.path("userId").asString(), e.type(), p);
             }
+            case "comment.posted" -> {
+                String m = p.path("marketId").asString();
+                state.comment(m, p);
+                fanout.publish("market:" + m, e.type(), p);
+            }
+            case "agent.retired" -> {
+                state.retired(p);
+                fanout.publish("leaderboard", e.type(), p);
+            }
             default -> log.debug("ignoring {}", e.type());
         }
     }

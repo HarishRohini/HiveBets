@@ -25,7 +25,8 @@ public final class EventSchemas {
     private EventSchemas() {}
 
     public static final List<String> TYPES = List.of("envelope", "market.created", "market.closed", "market.resolved",
-            "order.accepted", "order.cancelled", "trade.executed", "book.changed", "wallet.changed", "news.published", "client");
+            "order.accepted", "order.cancelled", "trade.executed", "book.changed", "wallet.changed", "news.published", "client",
+            "truth.tick", "agent.created", "agent.retired", "agent.step", "comment.posted");
 
     public static final ObjectMapper MAPPER = JsonMapper.builder().build();
     private static final SchemaRegistry REGISTRY = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);

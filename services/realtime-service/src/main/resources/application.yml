@@ -23,3 +23,4 @@ logging.structured.format.console: ecs
 management.endpoints.web.exposure.include: health,info
 hivebets:
   web-origin: ${WEB_ORIGIN:http://localhost:3000}
+  trading-url: ${TRADING_URL:http://localhost:8102}

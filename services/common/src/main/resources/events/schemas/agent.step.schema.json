@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hivebets.dev/events/agent.step.schema.json",
+  "title": "agent.step",
+  "description": "One UI step of an agent session (trajectory record, training data for Phase 6). Typed text that is a password is replaced by <PASSWORD>.",
+  "type": "object",
+  "required": [
+    "username",
+    "sessionId",
+    "step",
+    "goal",
+    "action",
+    "result",
+    "ts"
+  ],
+  "properties": {
+    "username": {
+      "type": "string"
+    },
+    "persona": {
+      "type": "string"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "goal": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "snapshot": {
+      "type": "string"
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "goto",
+            "click",
+            "fill",
+            "press",
+            "wait",
+            "read"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "ok"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        },
+        "ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "username": "news-hawk-0291",
+      "persona": "news-hawk",
+      "sessionId": "a1b2c3",
+      "step": 3,
+      "goal": "buy 12 YES in the market about the water-rights vote at 62c or better",
+      "url": "http://localhost:3000/markets/5d7e6c1a-6b9f-4d3e-9a51-1f0f6c0c2b11",
+      "snapshot": "heading 'Will the Mars colony ...' | button 'Yes 61c' [ticket-side-yes] | ...",
+      "action": {
+        "kind": "fill",
+        "target": "login-password",
+        "value": "<PASSWORD>"
+      },
+      "result": {
+        "ok": true,
+        "ms": 42
+      },
+      "ts": "2026-11-27T10:05:00Z"
+    }
+  ]
+}

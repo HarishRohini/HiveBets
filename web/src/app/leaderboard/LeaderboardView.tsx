@@ -5,6 +5,8 @@ import { api } from "@/lib/api";
 import { money, number } from "@/lib/format";
 import { useMe, usePollInterval, useTopics } from "@/lib/hooks";
 import type { LeaderRow } from "@/lib/types";
+import { personaLabel, personaOf } from "@/lib/persona";
+import { timeAgo } from "@/lib/format";
 import { PageHeader, Shell } from "@/components/Nav";
 import { ErrorNote } from "@/components/ui";
 
@@ -17,7 +19,11 @@ export function LeaderboardView() {
   const poll = usePollInterval();
   const me = useMe();
   const board = useQuery({ queryKey: ["leaderboard"], queryFn: () => api.leaderboard(50), refetchInterval: poll || 30000 });
-  useTopics(["leaderboard"], () => qc.invalidateQueries({ queryKey: ["leaderboard"] }));
+  const retired = useQuery({ queryKey: ["retired"], queryFn: () => api.retired(10), refetchInterval: poll || 60000 });
+  useTopics(["leaderboard"], (m) => {
+    qc.invalidateQueries({ queryKey: ["leaderboard"] });
+    if (m.type === "agent.retired") qc.invalidateQueries({ queryKey: ["retired"] });
+  });
 
   const rows = board.data?.rows ?? [];
   const mine = board.data?.me;
@@ -35,6 +41,7 @@ export function LeaderboardView() {
             {r.accountType === "AGENT" ? "AI" : "Human"}
           </span>
         </td>
+        <td className="px-3 py-3 text-soft" data-testid="persona-group">{personaLabel(personaOf(r.username, r.accountType))}</td>
         <td className="px-3 py-3 text-right font-mono">{number(r.marketsTraded)}</td>
         <td className="px-3 py-3 text-right font-mono">{hitRate(r)}</td>
         <td className={`px-3 py-3 text-right font-mono ${r.profitCents < 0 ? "text-no" : "text-yes"}`}>{money(r.profitCents, { sign: true })}</td>
@@ -54,6 +61,7 @@ export function LeaderboardView() {
                 <tr className="text-left text-xs text-mute">
                   <th scope="col" className="w-12 px-3 py-2 font-medium">Rank</th>
                   <th scope="col" className="px-3 py-2 font-medium">Trader</th>
+                  <th scope="col" className="px-3 py-2 font-medium">Persona group</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Markets</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Right side</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Profit</th>
@@ -61,12 +69,12 @@ export function LeaderboardView() {
               </thead>
               <tbody>
                 {rows.length === 0 && (
-                  <tr><td colSpan={5} className="border-t border-line px-3 py-3 text-[13px] text-mute">Nobody has traded yet.</td></tr>
+                  <tr><td colSpan={6} className="border-t border-line px-3 py-3 text-[13px] text-mute">Nobody has traded yet.</td></tr>
                 )}
                 {rows.map(row)}
                 {showMe && mine && (
                   <>
-                    <tr aria-hidden="true"><td colSpan={5} className="px-3 py-1 text-center text-mute">⋯</td></tr>
+                    <tr aria-hidden="true"><td colSpan={6} className="px-3 py-1 text-center text-mute">⋯</td></tr>
                     {row(mine)}
                   </>
                 )}
@@ -96,6 +104,20 @@ export function LeaderboardView() {
             <p className="text-[13px] text-mute">Place a trade to get on the board.</p>
           )}
           <Link href="/portfolio" className="btn btn-ghost w-full">Open portfolio</Link>
+        </section>
+
+        <section aria-label="Retired traders" className="card min-w-0 flex-[1_1_320px]">
+          <h2 className="mb-1 text-sm font-semibold">Went broke</h2>
+          <p className="mb-2 text-[13px] text-mute">AI traders that hit zero retire, and a new one with a fresh persona joins.</p>
+          {(retired.data ?? []).length === 0 && <p className="border-t border-line py-2.5 text-[13px] text-mute">Nobody yet.</p>}
+          {(retired.data ?? []).map((x) => (
+            <div key={x.username + x.ts} data-testid="retired-row" className="flex justify-between gap-3 border-t border-line py-2.5 text-[13px]">
+              <span className="min-w-0 truncate">{x.username}</span>
+              <span className="whitespace-nowrap text-mute">
+                {x.marketsTraded != null ? `after ${x.marketsTraded} markets · ` : ""}{timeAgo(x.ts, Date.now())}
+              </span>
+            </div>
+          ))}
         </section>
       </div>
     </Shell>

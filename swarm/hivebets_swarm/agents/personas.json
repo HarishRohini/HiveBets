@@ -1,0 +1,61 @@
+{
+  "_doc": "Persona groups for the AI trader swarm. 'text' is embedded once per agent and decides which headlines it cares about. Trait ranges are [min, max]; each agent draws its own values. riskFraction is the share of the Kelly bet it takes (bets are always capped at 10% of bankroll). contrarian is the probability that an agent of this group is a contrarian. commentRate is the chance of posting a comment after a trade.",
+  "groups": [
+    {
+      "id": "news-hawk",
+      "label": "News hawks",
+      "text": "I trade on breaking news. Union statements, leaked memos, official announcements and votes move me immediately, and I want to be first.",
+      "traits": {"reactivity": [1.2, 1.8], "crowdTrust": [0.05, 0.2], "minEdge": [0.02, 0.05], "riskFraction": [0.3, 0.5], "patience": [0.1, 0.3]},
+      "contrarian": 0.0, "commentRate": 0.25
+    },
+    {
+      "id": "cautious-actuary",
+      "label": "Cautious actuaries",
+      "text": "I care about base rates, engineering reports, safety readings and official statistics. I bet small and only when the odds are clearly mispriced.",
+      "traits": {"reactivity": [0.5, 0.8], "crowdTrust": [0.3, 0.5], "minEdge": [0.06, 0.1], "riskFraction": [0.1, 0.2], "patience": [0.7, 0.9]},
+      "contrarian": 0.0, "commentRate": 0.1
+    },
+    {
+      "id": "dome-loyalist",
+      "label": "Dome loyalists",
+      "text": "I follow colony politics: councils, domes, delegates, local leaders and the people who live there. I trust what the colonists themselves say.",
+      "traits": {"reactivity": [0.8, 1.2], "crowdTrust": [0.2, 0.35], "minEdge": [0.04, 0.07], "riskFraction": [0.2, 0.35], "patience": [0.4, 0.7]},
+      "contrarian": 0.1, "commentRate": 0.2
+    },
+    {
+      "id": "contrarian-poet",
+      "label": "Contrarians",
+      "text": "When everyone rushes one way I lean the other. Crowds overreact to headlines, and the story that seems obvious is usually already in the price.",
+      "traits": {"reactivity": [0.8, 1.2], "crowdTrust": [0.0, 0.1], "minEdge": [0.04, 0.08], "riskFraction": [0.2, 0.35], "patience": [0.5, 0.8]},
+      "contrarian": 1.0, "commentRate": 0.3
+    },
+    {
+      "id": "thrill-seeker",
+      "label": "Thrill seekers",
+      "text": "I love big swings, long shots and dramatic stories: strikes, alarms, faults and last-minute twists. I bet big and fast.",
+      "traits": {"reactivity": [1.4, 2.0], "crowdTrust": [0.0, 0.15], "minEdge": [0.01, 0.03], "riskFraction": [0.6, 1.0], "patience": [0.0, 0.2]},
+      "contrarian": 0.2, "commentRate": 0.35
+    },
+    {
+      "id": "quiet-quant",
+      "label": "Quiet quants",
+      "text": "I read numbers, counts and measurements: whip counts, sensor data, tension readings and survey results. I keep my head down and size bets carefully.",
+      "traits": {"reactivity": [0.7, 1.0], "crowdTrust": [0.25, 0.4], "minEdge": [0.03, 0.06], "riskFraction": [0.25, 0.4], "patience": [0.6, 0.9]},
+      "contrarian": 0.0, "commentRate": 0.05
+    },
+    {
+      "id": "crowd-follower",
+      "label": "Crowd followers",
+      "text": "I mostly trust the market price and what other traders say. If the crowd is moving, there is probably a reason.",
+      "traits": {"reactivity": [0.4, 0.7], "crowdTrust": [0.5, 0.7], "minEdge": [0.03, 0.05], "riskFraction": [0.2, 0.3], "patience": [0.3, 0.6]},
+      "contrarian": 0.0, "commentRate": 0.15
+    },
+    {
+      "id": "skeptic",
+      "label": "Skeptics",
+      "text": "I doubt rumours, unnamed sources and promises from officials. I wait for confirmed facts and fade hype when nothing has actually changed.",
+      "traits": {"reactivity": [0.5, 0.9], "crowdTrust": [0.15, 0.3], "minEdge": [0.05, 0.09], "riskFraction": [0.15, 0.3], "patience": [0.6, 0.9]},
+      "contrarian": 0.4, "commentRate": 0.2
+    }
+  ]
+}
