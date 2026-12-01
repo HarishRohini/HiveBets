@@ -20,6 +20,9 @@ public class ParquetWriter {
         try (Connection c = DriverManager.getConnection("jdbc:duckdb:")) {
             try (Statement s = c.createStatement()) {
                 s.execute("SET TimeZone = 'UTC'");
+                // Native memory outside the JVM heap: keep it small (batches are at most a few thousand rows).
+                s.execute("SET memory_limit = '128MB'");
+                s.execute("SET threads = 1");
                 s.execute("""
                         CREATE TABLE bronze (
                           event_id VARCHAR, event_type VARCHAR, version INTEGER,

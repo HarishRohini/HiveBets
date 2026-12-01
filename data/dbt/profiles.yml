@@ -5,10 +5,15 @@ hivebets:
     lake:
       type: duckdb
       path: "{{ env_var('DUCKDB_PATH', '/tmp/hivebets-lake.duckdb') }}"
-      threads: 4
+      threads: 1
       extensions: [httpfs]
       settings:
         TimeZone: UTC
+        # Stay inside the pipeline container's 2 GB: Dagster's webserver, daemon and code server need
+        # about 600 MB and the dbt process about 300 MB more. One model at a time (threads: 1), and no
+        # insertion-order guarantee, so big scans (agent.step snapshots) can spill to disk instead of failing.
+        memory_limit: "{{ env_var('DUCKDB_MEMORY_LIMIT', '768MB') }}"
+        preserve_insertion_order: false
       secrets:
         - type: s3
           key_id: "{{ env_var('S3_ACCESS_KEY', 'hivebets') }}"
@@ -22,6 +27,8 @@ hivebets:
     local:
       type: duckdb
       path: "{{ env_var('DUCKDB_PATH', '/tmp/hivebets-lake.duckdb') }}"
-      threads: 4
+      threads: 1
       settings:
         TimeZone: UTC
+        memory_limit: "{{ env_var('DUCKDB_MEMORY_LIMIT', '768MB') }}"
+        preserve_insertion_order: false

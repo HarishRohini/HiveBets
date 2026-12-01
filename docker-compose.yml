@@ -20,7 +20,11 @@ x-java-env: &java-env
   OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
   OTEL_METRIC_EXPORT_INTERVAL: "10000"
   OTEL_INSTRUMENTATION_MICROMETER_ENABLED: "true"
-  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+  # Heap sized from the container's mem_limit; serial GC is cheaper at these heap sizes; exit (and
+  # get restarted) rather than limp on after running out of memory.
+  JAVA_TOOL_OPTIONS: >-
+    -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=64m -Xss512k
+    -XX:+ExitOnOutOfMemoryError
 
 x-java-service: &java-service
   restart: unless-stopped
@@ -36,6 +40,7 @@ x-java-service: &java-service
 services:
   # ---------- infrastructure ----------
   postgres:
+    mem_limit: 512m
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: hivebets
@@ -52,7 +57,9 @@ services:
       retries: 20
 
   mongo:
+    mem_limit: 640m
     image: mongo:8.0
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
     ports: ["27017:27017"]
     volumes: [mongodata:/data/db]
     healthcheck:
@@ -62,6 +69,7 @@ services:
       retries: 20
 
   redis:
+    mem_limit: 256m
     image: redis:7.4-alpine
     command: ["redis-server", "--appendonly", "no", "--save", ""]
     ports: ["6379:6379"]
@@ -72,6 +80,7 @@ services:
       retries: 20
 
   rabbitmq:
+    mem_limit: 512m
     image: rabbitmq:4.1-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-hivebets}
@@ -86,6 +95,7 @@ services:
 
   # S3-compatible object store for the data lake (MinIO no longer publishes images on Docker Hub).
   rustfs:
+    mem_limit: 256m
     image: rustfs/rustfs:1.0.7
     environment:
       RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-hivebets}
@@ -104,6 +114,7 @@ services:
 
   # Grafana + Prometheus + Loki + Tempo + OpenTelemetry collector in one container.
   lgtm:
+    mem_limit: 1536m
     image: grafana/otel-lgtm:0.41.1
     ports: ["3001:3000", "4317:4317", "4318:4318", "9090:9090"]
     environment:
@@ -117,12 +128,14 @@ services:
     extra_hosts: ["host.docker.internal:host-gateway"]
 
   postgres-exporter:
+    mem_limit: 64m
     image: prometheuscommunity/postgres-exporter:v0.21.1
     environment:
       DATA_SOURCE_NAME: postgresql://${POSTGRES_USER:-hivebets}:${POSTGRES_PASSWORD:-hivebets}@postgres:5432/hivebets?sslmode=disable
     depends_on: { postgres: { condition: service_healthy } }
 
   redis-exporter:
+    mem_limit: 64m
     image: oliver006/redis_exporter:v1.99.0-alpine
     environment:
       REDIS_ADDR: redis://redis:6379
@@ -130,6 +143,7 @@ services:
 
   # ---------- backend services ----------
   identity-service:
+    mem_limit: 512m
     <<: *java-service
     build: { context: ./services, args: { MODULE: identity-service } }
     environment:
@@ -149,6 +163,7 @@ services:
       start_period: 30s
 
   trading-service:
+    mem_limit: 768m
     <<: *java-service
     build: { context: ./services, args: { MODULE: trading-service } }
     environment:
@@ -159,6 +174,7 @@ services:
     healthcheck: *java-health
 
   news-service:
+    mem_limit: 512m
     <<: *java-service
     build: { context: ./services, args: { MODULE: news-service } }
     depends_on:
@@ -176,6 +192,7 @@ services:
     healthcheck: *java-health
 
   realtime-service:
+    mem_limit: 640m
     <<: *java-service
     build: { context: ./services, args: { MODULE: realtime-service } }
     environment:
@@ -185,6 +202,7 @@ services:
     healthcheck: *java-health
 
   lake-sink:
+    mem_limit: 640m
     <<: *java-service
     build: { context: ./services, args: { MODULE: lake-sink } }
     depends_on:
@@ -201,6 +219,7 @@ services:
     healthcheck: *java-health
 
   analytics-service:
+    mem_limit: 448m
     <<: *java-service
     build: { context: ./services, args: { MODULE: analytics-service } }
     environment:
@@ -210,6 +229,7 @@ services:
     healthcheck: *java-health
 
   gateway:
+    mem_limit: 640m
     <<: *java-service
     build: { context: ./services, args: { MODULE: gateway } }
     ports: ["8080:8080"]
@@ -226,6 +246,7 @@ services:
 
   # ---------- web app ----------
   web:
+    mem_limit: 320m
     restart: unless-stopped
     build:
       context: ./web
@@ -237,6 +258,7 @@ services:
 
   # ---------- data pipeline ----------
   pipeline:
+    mem_limit: 2g
     restart: unless-stopped
     build: { context: ./data }
     ports: ["3002:3000"]

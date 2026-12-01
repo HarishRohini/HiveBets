@@ -86,6 +86,32 @@ make swarm                     # AI traders sign up and trade through the web ap
 - **Agents** (`swarm/hivebets_swarm/agents`): each has a persona (embedded once with EmbeddingGemma) and traits. Each headline is embedded once for the whole swarm; an agent's reaction is vector maths (which market it concerns, which outcome it favours, how much this persona cares), then a fractional-Kelly order through the real order ticket. They read each other only through the market: prices, trades and public comments. Agents that go broke retire and are replaced. Every UI step is logged to the lake (`agent.step`, passwords redacted) as training data for Phase 6.
 - Tune the population and how many are online at once with `SWARM_POPULATION` and `SWARM_CONCURRENCY` in `.env`.
 
+## Memory budget (32 GB Mac)
+
+Everything runs on one machine: Docker, llama.cpp and the swarm's Chromium. Measured under load (world engine, agents trading, k6 at 10 orders/s, a pipeline run):
+
+| Part | Limit or setting | Measured peak |
+|---|---|---|
+| Docker containers (17) | `mem_limit` per service, 10.1 GB in total | 6.2 GB |
+| llama.cpp: Gemma 3 1B + EmbeddingGemma | fixed by the models | 2.5 GB |
+| Swarm Chromium | `SWARM_CONCURRENCY` | about 180 MB per online agent |
+| World engine + swarm (Python) | | 0.1 GB |
+
+Suggested split of 32 GB:
+
+| | |
+|---|---|
+| macOS, browser, editor | ~8 GB |
+| Docker Desktop VM (Settings → Resources → Memory: **12 GB**, swap 2 GB) | 12 GB |
+| llama.cpp | 2.5 GB |
+| Swarm at the default 20 agents online | ~3.8 GB |
+| Headroom | ~5.7 GB |
+
+- Up to about 30 agents online fits; beyond that, memory gets tight and CPU becomes the limit (each agent's Chromium needs a share of a core). With 10 agents and the whole stack on a 4-core cloud machine, order latency rose to about 0.5 s p95; on the M4's 10 cores expect better, so check `make mem` and the Grafana SLO dashboard while you raise it.
+- How the limits hold: JVM heaps are sized from each container's limit (60%); DuckDB is capped at 768 MB in the pipeline (one model at a time, spilling to disk) and 128 MB in lake-sink; MongoDB's cache is 256 MB; Dagster runs one pipeline run at a time.
+- For Phase 6 fine-tuning (MLX on the GPU), stop the swarm (`Ctrl-C`) and the generation server first.
+- `make mem` prints current usage of each part.
+
 ## Notes
 
 - MinIO no longer publishes images on Docker Hub, so the lake uses [RustFS](https://rustfs.com), an S3-compatible store with a web console. Nothing else changes: lake-sink and DuckDB talk plain S3.

@@ -5,7 +5,7 @@ SWARM_PY = swarm/.venv/bin
 RATE ?= 40
 DURATION ?= 2m
 
-.PHONY: models embeddings llm swarm-setup world swarm load drill-rabbitmq drill-trading drill-redis consistency web-test e2e data-test replay-dlq help up down nuke infra build test smoke ps logs pipeline-once
+.PHONY: models embeddings llm swarm-setup world swarm load drill-rabbitmq drill-trading drill-redis consistency mem web-test e2e data-test replay-dlq help up down nuke infra build test smoke ps logs pipeline-once
 
 INFRA = postgres mongo redis rabbitmq rustfs lgtm postgres-exporter redis-exporter
 
@@ -26,6 +26,7 @@ help:
 	@echo "make swarm-setup Python venv for the world engine and the swarm, plus Chromium"
 	@echo "make world       run the world engine (opens markets, writes news, resolves)"
 	@echo "make swarm       run the AI trader swarm (SWARM_CONCURRENCY in .env)"
+	@echo "make mem         memory used by containers, llama.cpp and the swarm (see README budget)"
 	@echo "make ps | logs   status / follow logs"
 
 .env:
@@ -78,11 +79,14 @@ drill-redis:
 consistency:
 	scripts/drills/check_consistency.sh
 
+mem:
+	scripts/mem_report.sh
+
 smoke: .env
 	python3 scripts/smoke.py
 
 pipeline-once:
-	docker compose exec pipeline python -m pipeline.run_once
+	docker compose exec pipeline dagster job launch -m pipeline.definitions -j lake_refresh
 
 ps:
 	docker compose ps
